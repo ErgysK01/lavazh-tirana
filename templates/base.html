@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}LavazhTirana{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <header class="navbar">
+    <a class="brand" href="{% url 'businesses:home' %}">LavazhTirana</a>
+    <input class="nav-toggle" type="checkbox" id="nav-toggle" aria-hidden="true">
+    <label class="nav-burger" for="nav-toggle" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </label>
+    <nav>
+      <a href="{% url 'businesses:home' %}">Car washes</a>
+      {% if user.is_authenticated %}
+        {% if user.role == 'owner' %}
+          <a href="{% url 'businesses:dashboard' %}">Dashboard</a>
+          <a href="{% url 'businesses:owner_bookings' %}">Bookings</a>
+        {% else %}
+          <a href="{% url 'bookings:my_bookings' %}">My bookings</a>
+        {% endif %}
+        <span class="who">{{ user.username }}</span>
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <button type="submit">Log out</button>
+        </form>
+      {% else %}
+        <a href="{% url 'accounts:login' %}">Log in</a>
+        <a class="nav-button" href="{% url 'accounts:register' %}">Register</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main>
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="message {{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <p class="footer-brand">LavazhTirana</p>
+    <p>Car washes in Tirana. Compare prices and book a time.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} — LavazhTirana{% endblock %}
+
+{% block content %}
+  <section class="page narrow">
+    <h1>{{ title }}</h1>
+    <form class="form-card" method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Save service</button>
+      <a class="button secondary" href="{% url 'businesses:dashboard' %}">Back to dashboard</a>
+    </form>
+  </section>
+{% endblock %}

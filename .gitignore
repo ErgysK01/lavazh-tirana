@@ -1,0 +1,16 @@
+# Virtual environment
+venv/
+.venv/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Local database
+db.sqlite3
+
+# Secrets
+.env
+
+# Uploaded media files
+media/

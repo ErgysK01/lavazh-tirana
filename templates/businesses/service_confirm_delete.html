@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Delete service — LavazhTirana{% endblock %}
+
+{% block content %}
+  <section class="page narrow">
+    <form class="form-card" method="post">
+      {% csrf_token %}
+      <h1>Delete service</h1>
+      <p>Delete <strong>{{ service.name }}</strong> ({{ service.price }} L, {{ service.duration_minutes }} min)?</p>
+      <button class="danger" type="submit">Delete</button>
+      <a class="button secondary" href="{% url 'businesses:dashboard' %}">Keep it</a>
+    </form>
+  </section>
+{% endblock %}

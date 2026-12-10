@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Bookings — LavazhTirana{% endblock %}
+
+{% block content %}
+  <section class="page">
+    <h1>Bookings</h1>
+    {% if not business %}
+      <p class="empty">Create your car wash on the <a href="{% url 'businesses:dashboard' %}">dashboard</a> before bookings can arrive.</p>
+    {% elif bookings %}
+      <p class="intro">These are the bookings for {{ business.name }}. Pending bookings are waiting for you.</p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Service</th>
+              <th>When</th>
+              <th>Plate</th>
+              <th>Status</th>
+              <th>Change status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for booking in bookings %}
+              <tr>
+                <td>{{ booking.customer.username }}</td>
+                <td>{{ booking.service.name }} ({{ booking.service.duration_minutes }} min)</td>
+                <td>{{ booking.date }} {{ booking.time|time:"H:i" }}</td>
+                <td>{{ booking.plate_number }}</td>
+                <td><span class="status status-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                <td>
+                  <form method="post" action="{% url 'businesses:update_booking_status' booking.pk %}">
+                    {% csrf_token %}
+                    <select name="status">
+                      <option value="" disabled {% if booking.status == 'pending' %}selected{% endif %}>Pending</option>
+                      <option value="confirmed" {% if booking.status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                      <option value="completed" {% if booking.status == 'completed' %}selected{% endif %}>Completed</option>
+                      <option value="cancelled" {% if booking.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                    </select>
+                    <button type="submit">Save</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty">No bookings yet for {{ business.name }}.</p>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}LavazhTirana — car washes in Tirana{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <div class="hero-inner">
+      <h1>Car washes in Tirana</h1>
+      <p class="intro">Find a car wash, compare prices, and book a time.</p>
+
+      <form class="filters" method="get">
+        <div>
+          <label for="q">Name</label>
+          <input id="q" type="text" name="q" value="{{ query }}" placeholder="Search by name">
+        </div>
+        <div>
+          <label for="neighborhood">Neighborhood</label>
+          <select id="neighborhood" name="neighborhood">
+            <option value="">All neighborhoods</option>
+            {% for value, label in neighborhoods %}
+              <option value="{{ value }}" {% if value == selected_neighborhood %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit">Search</button>
+        {% if query or selected_neighborhood %}
+          <a class="button secondary" href="{% url 'businesses:home' %}">Clear</a>
+        {% endif %}
+      </form>
+    </div>
+  </section>
+
+  <section class="page">
+    {% if businesses %}
+      <div class="cards">
+        {% for business in businesses %}
+          <article class="card">
+            {% if business.image %}
+              <img src="{{ business.image.url }}" alt="Photo of {{ business.name }}">
+            {% endif %}
+            <div class="card-body">
+              <h2>{{ business.name }}</h2>
+              <p class="meta">{{ business.neighborhood }}</p>
+              <p>{{ business.description|truncatewords:22 }}</p>
+              <a class="button" href="{% url 'businesses:detail' business.pk %}">View details</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">No car washes found. Try another name or neighborhood.</p>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}{{ business.name }} — LavazhTirana{% endblock %}
+
+{% block content %}
+  <section class="page">
+    <p class="back-row"><a class="back" href="{% url 'businesses:home' %}">Back to all car washes</a></p>
+
+    <div class="detail-layout">
+      {% if business.image %}
+        <img class="detail-photo" src="{{ business.image.url }}" alt="Photo of {{ business.name }}">
+      {% endif %}
+      <div>
+        <h1>{{ business.name }}</h1>
+        <p class="meta">{{ business.neighborhood }}, Tirana</p>
+        <p class="lead">{{ business.description }}</p>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <div>
+        <span>Address</span>
+        {{ business.address }}
+      </div>
+      <div>
+        <span>Phone</span>
+        {{ business.phone }}
+      </div>
+      <div>
+        <span>Opening hours</span>
+        {{ business.opening_time|time:"H:i" }} – {{ business.closing_time|time:"H:i" }}
+      </div>
+    </div>
+
+    <h2>Services</h2>
+    {% if services %}
+      <div class="service-list">
+        {% for service in services %}
+          <article class="service-row">
+            <div>
+              <h3>{{ service.name }}</h3>
+              <p>{{ service.description }}</p>
+              <p class="duration">{{ service.duration_minutes }} min</p>
+            </div>
+            <div class="service-side">
+              <p class="price">{{ service.price }} L</p>
+              <a class="button" href="#book">Book</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">This car wash has not added any services yet.</p>
+    {% endif %}
+
+    <h2 id="book">Book a time</h2>
+    {% if not user.is_authenticated %}
+      <div class="notice">
+        <p>
+          <a href="{% url 'accounts:login' %}?next={{ request.path }}">Log in</a>
+          to book a time. New here?
+          <a href="{% url 'accounts:register' %}">Create a customer account</a>.
+        </p>
+      </div>
+    {% elif user.role != 'customer' %}
+      <div class="notice">
+        <p>Only customers can book a car wash.</p>
+      </div>
+    {% elif not services %}
+      <div class="notice">
+        <p>Booking opens when this car wash adds a service.</p>
+      </div>
+    {% else %}
+      <form class="form-card" method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Confirm booking</button>
+      </form>
+    {% endif %}
+  </section>
+{% endblock %}

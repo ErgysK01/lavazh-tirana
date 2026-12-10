@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — LavazhTirana{% endblock %}
+
+{% block content %}
+  <section class="page">
+    {% if business %}
+      <h1>Edit your car wash</h1>
+    {% else %}
+      <h1>Create your car wash</h1>
+      <p class="intro">Add the business customers will see on the Tirana list.</p>
+    {% endif %}
+
+    <form class="form-card" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% if business.image %}
+        <p class="current-photo-label">Current photo</p>
+        <img class="preview" src="{{ business.image.url }}" alt="Current photo of {{ business.name }}">
+      {% endif %}
+      {{ form.as_p }}
+      <button type="submit">Save car wash</button>
+    </form>
+
+    {% if business %}
+      <div class="section-head">
+        <h2>Services</h2>
+        <a class="button" href="{% url 'businesses:service_create' %}">Add a service</a>
+      </div>
+      {% if business.services.all %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Service</th>
+                <th>Price</th>
+                <th>Duration</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for service in business.services.all %}
+                <tr>
+                  <td>{{ service.name }}</td>
+                  <td class="price">{{ service.price }} L</td>
+                  <td>{{ service.duration_minutes }} min</td>
+                  <td>
+                    <div class="actions">
+                      <a class="button secondary small" href="{% url 'businesses:service_edit' service.pk %}">Edit</a>
+                      <a class="button danger small" href="{% url 'businesses:service_delete' service.pk %}">Delete</a>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="empty">No services yet. Add one so customers can book.</p>
+      {% endif %}
+
+      <p class="section-link"><a class="button secondary" href="{% url 'businesses:owner_bookings' %}">See bookings for this car wash</a></p>
+    {% endif %}
+  </section>
+{% endblock %}
