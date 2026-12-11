@@ -8,8 +8,6 @@ from businesses.models import Business, Service
 
 
 class Booking(models.Model):
-    """A customer reserves one service at one car wash."""
-
     STATUS_PENDING = 'pending'
     STATUS_CONFIRMED = 'confirmed'
     STATUS_COMPLETED = 'completed'
@@ -31,7 +29,6 @@ class Booking(models.Model):
         on_delete=models.CASCADE,
         related_name='bookings',
     )
-    # PROTECT so a service that already has bookings cannot be deleted by accident.
     service = models.ForeignKey(
         Service,
         on_delete=models.PROTECT,
@@ -54,12 +51,10 @@ class Booking(models.Model):
         return f'{self.plate_number} on {self.date} {self.time:%H:%M}'
 
     def starts_at(self):
-        """The booking date and time as a timezone-aware datetime."""
         start = datetime.combine(self.date, self.time)
         return timezone.make_aware(start, timezone.get_current_timezone())
 
     def can_cancel(self):
-        """Customers can cancel a booking that has not started yet."""
         if self.status not in (self.STATUS_PENDING, self.STATUS_CONFIRMED):
             return False
         return self.starts_at() > timezone.now()

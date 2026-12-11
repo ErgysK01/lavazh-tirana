@@ -3,11 +3,11 @@
 {% block title %}My bookings — LavazhTirana{% endblock %}
 
 {% block content %}
-  <section class="page">
-    <h1>My bookings</h1>
+  <section class="container">
+    <h1 class="section-title">My bookings</h1>
     {% if bookings %}
       <div class="table-wrap">
-        <table class="data-table">
+        <table>
           <thead>
             <tr>
               <th>Car wash</th>
@@ -25,12 +25,12 @@
                 <td>{{ booking.service.name }} — {{ booking.service.price }} L</td>
                 <td>{{ booking.date }} {{ booking.time|time:"H:i" }}</td>
                 <td>{{ booking.plate_number }}</td>
-                <td><span class="status status-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                <td><span class="badge badge-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
                 <td>
                   {% if booking.can_cancel %}
                     <form method="post" action="{% url 'bookings:cancel' booking.pk %}">
                       {% csrf_token %}
-                      <button class="danger" type="submit">Cancel</button>
+                      <button class="btn btn-danger btn-small" type="submit">Cancel</button>
                     </form>
                   {% endif %}
                 </td>
@@ -40,7 +40,9 @@
         </table>
       </div>
     {% else %}
-      <p class="empty">You have no bookings yet. <a href="{% url 'businesses:home' %}">Choose a car wash</a>.</p>
+      <div class="empty-state">
+        <p>You have no bookings yet. <a href="{% url 'businesses:home' %}">Choose a car wash</a>.</p>
+      </div>
     {% endif %}
   </section>
 {% endblock %}

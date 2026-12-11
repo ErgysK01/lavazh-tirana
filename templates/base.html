@@ -7,17 +7,12 @@
   <title>{% block title %}LavazhTirana{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
   <header class="navbar">
-    <a class="brand" href="{% url 'businesses:home' %}">LavazhTirana</a>
-    <input class="nav-toggle" type="checkbox" id="nav-toggle" aria-hidden="true">
-    <label class="nav-burger" for="nav-toggle" aria-label="Open menu">
-      <span></span><span></span><span></span>
-    </label>
-    <nav>
+    <a class="nav-logo" href="{% url 'businesses:home' %}">LavazhTirana</a>
+    <nav class="nav-links">
       <a href="{% url 'businesses:home' %}">Car washes</a>
       {% if user.is_authenticated %}
         {% if user.role == 'owner' %}
@@ -26,14 +21,15 @@
         {% else %}
           <a href="{% url 'bookings:my_bookings' %}">My bookings</a>
         {% endif %}
-        <span class="who">{{ user.username }}</span>
+        <a href="{% if user.role == 'owner' %}{% url 'businesses:dashboard' %}{% else %}{% url 'bookings:my_bookings' %}{% endif %}">{{ user.username }}</a>
         <form method="post" action="{% url 'accounts:logout' %}">
           {% csrf_token %}
-          <button type="submit">Log out</button>
+          <button class="btn btn-secondary btn-small" type="submit">Log out</button>
         </form>
       {% else %}
-        <a href="{% url 'accounts:login' %}">Log in</a>
-        <a class="nav-button" href="{% url 'accounts:register' %}">Register</a>
+        <a href="{% url 'accounts:login' %}">Client log in</a>
+        <a href="{% url 'accounts:login' %}?as=business">Business login</a>
+        <a class="btn btn-small" href="{% url 'accounts:register' %}">Register</a>
       {% endif %}
     </nav>
   </header>
@@ -42,16 +38,17 @@
     {% if messages %}
       <ul class="messages">
         {% for message in messages %}
-          <li class="message {{ message.tags }}">{{ message }}</li>
+          <li class="message message-{{ message.tags }} {{ message.tags }}">{{ message }}</li>
         {% endfor %}
       </ul>
     {% endif %}
     {% block content %}{% endblock %}
   </main>
 
-  <footer>
-    <p class="footer-brand">LavazhTirana</p>
+  <footer class="footer">
+    <span class="footer-name">LavazhTirana</span>
     <p>Car washes in Tirana. Compare prices and book a time.</p>
   </footer>
+  <script src="{% static 'js/password-toggle.js' %}"></script>
 </body>
 </html>

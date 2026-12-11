@@ -21,7 +21,6 @@ def my_bookings(request):
 @login_required
 @require_POST
 def cancel_booking(request, pk):
-    # customer=request.user stops a person from cancelling someone else's booking.
     booking = get_object_or_404(Booking, pk=pk, customer=request.user)
     if not booking.can_cancel():
         messages.error(request, 'This booking cannot be cancelled.')

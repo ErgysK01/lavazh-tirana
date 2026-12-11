@@ -1,9 +1,3 @@
-"""
-Settings for LavazhTirana.
-
-This is a small student project, so it uses SQLite and Django's
-development server. Do not use these settings in production.
-"""
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -13,7 +7,6 @@ DEBUG = True
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 
 INSTALLED_APPS = [
-    # The custom user model has to be listed before django.contrib.admin.
     'accounts',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -69,15 +62,12 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
-# Use our User model (it adds a customer/owner role).
 AUTH_USER_MODEL = 'accounts.User'
 
-# Names used by @login_required and the login form.
 LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'businesses:home'
 
 LANGUAGE_CODE = 'en-us'
-# Tirana time, so "in the past" checks match local opening hours.
 TIME_ZONE = 'Europe/Tirane'
 USE_I18N = True
 USE_TZ = True
@@ -85,7 +75,6 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
-# Uploaded car wash photos are stored in the media folder.
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 

@@ -8,11 +8,6 @@ from .models import User
 
 
 def owner_required(view):
-    """Allow only logged-in business owners.
-
-    Customers who open an owner page are sent back to the home page.
-    """
-
     @login_required
     @wraps(view)
     def wrapper(request, *args, **kwargs):

@@ -9,14 +9,6 @@ from .models import Booking
 
 
 class BookingForm(forms.Form):
-    """Customer booking form.
-
-    A booking is accepted only when all of these are true:
-    - the start time is not in the past
-    - the wash starts after opening and finishes by closing time
-    - the time does not overlap a booking that is still active
-    """
-
     service = forms.ModelChoiceField(queryset=Service.objects.none())
     date = forms.DateField(
         widget=forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
@@ -38,7 +30,6 @@ class BookingForm(forms.Form):
         services = business.services.all() if business is not None else Service.objects.none()
         self.fields['service'].queryset = services
         self.fields['service'].empty_label = 'Choose a service'
-        # The browser can block past dates. The server still checks this.
         self.fields['date'].widget.attrs['min'] = timezone.localdate().isoformat()
 
     def clean_plate_number(self):
@@ -76,7 +67,6 @@ class BookingForm(forms.Form):
                 f'after closing time ({closing}). Choose an earlier time.'
             )
 
-        # Cancelled bookings do not block the time. Every other status does.
         existing = (
             Booking.objects.filter(business=self.business, date=date)
             .exclude(status=Booking.STATUS_CANCELLED)

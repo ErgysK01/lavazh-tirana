@@ -3,32 +3,47 @@
 {% block title %}Dashboard — LavazhTirana{% endblock %}
 
 {% block content %}
-  <section class="page">
+  <section class="container">
     {% if business %}
-      <h1>Edit your car wash</h1>
+      <h1 class="section-title">Edit your car wash</h1>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <span class="stat-number">{{ business.services.count }}</span>
+          <span class="stat-label">Services</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-number">{{ business.bookings.count }}</span>
+          <span class="stat-label">Bookings</span>
+        </div>
+      </div>
     {% else %}
-      <h1>Create your car wash</h1>
-      <p class="intro">Add the business customers will see on the Tirana list.</p>
+      <h1 class="section-title">Create your car wash</h1>
+      <p>Add the business customers will see on the Tirana list.</p>
     {% endif %}
 
     <form class="form-card" method="post" enctype="multipart/form-data">
       {% csrf_token %}
       {% if business.image %}
-        <p class="current-photo-label">Current photo</p>
-        <img class="preview" src="{{ business.image.url }}" alt="Current photo of {{ business.name }}">
+        <p class="info-label">Current photo</p>
+        <img class="card-img" src="{{ business.image.url }}" alt="Current photo of {{ business.name }}">
       {% endif %}
       {{ form.as_p }}
-      <button type="submit">Save car wash</button>
+      <button class="btn btn-block" type="submit">Save car wash</button>
     </form>
 
+    {% if business and business.has_map %}
+      <p class="map-actions">
+        <a class="btn btn-secondary" href="{{ business.google_maps_url }}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+        <a class="btn btn-secondary" href="{{ business.maps_url }}" target="_blank" rel="noopener noreferrer">Open in Maps</a>
+      </p>
+    {% endif %}
+
     {% if business %}
-      <div class="section-head">
-        <h2>Services</h2>
-        <a class="button" href="{% url 'businesses:service_create' %}">Add a service</a>
-      </div>
+      <h2 class="section-title">Services</h2>
+      <p><a class="btn" href="{% url 'businesses:service_create' %}">Add a service</a></p>
       {% if business.services.all %}
         <div class="table-wrap">
-          <table class="data-table">
+          <table>
             <thead>
               <tr>
                 <th>Service</th>
@@ -41,13 +56,11 @@
               {% for service in business.services.all %}
                 <tr>
                   <td>{{ service.name }}</td>
-                  <td class="price">{{ service.price }} L</td>
+                  <td>{{ service.price }} L</td>
                   <td>{{ service.duration_minutes }} min</td>
                   <td>
-                    <div class="actions">
-                      <a class="button secondary small" href="{% url 'businesses:service_edit' service.pk %}">Edit</a>
-                      <a class="button danger small" href="{% url 'businesses:service_delete' service.pk %}">Delete</a>
-                    </div>
+                    <a class="btn btn-secondary btn-small" href="{% url 'businesses:service_edit' service.pk %}">Edit</a>
+                    <a class="btn btn-danger btn-small" href="{% url 'businesses:service_delete' service.pk %}">Delete</a>
                   </td>
                 </tr>
               {% endfor %}
@@ -55,10 +68,12 @@
           </table>
         </div>
       {% else %}
-        <p class="empty">No services yet. Add one so customers can book.</p>
+        <div class="empty-state">
+          <p>No services yet. Add one so customers can book.</p>
+        </div>
       {% endif %}
 
-      <p class="section-link"><a class="button secondary" href="{% url 'businesses:owner_bookings' %}">See bookings for this car wash</a></p>
+      <p><a class="btn btn-secondary" href="{% url 'businesses:owner_bookings' %}">See bookings for this car wash</a></p>
     {% endif %}
   </section>
 {% endblock %}

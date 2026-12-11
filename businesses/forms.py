@@ -4,8 +4,6 @@ from .models import Business, Service
 
 
 class Html5TimeInput(forms.TimeInput):
-    """Time field that works with the browser's time picker."""
-
     input_type = 'time'
 
     def __init__(self, **kwargs):
@@ -21,6 +19,8 @@ class BusinessForm(forms.ModelForm):
             'description',
             'address',
             'neighborhood',
+            'latitude',
+            'longitude',
             'phone',
             'opening_time',
             'closing_time',
@@ -30,9 +30,13 @@ class BusinessForm(forms.ModelForm):
             'description': forms.Textarea(attrs={'rows': 4}),
             'opening_time': Html5TimeInput(),
             'closing_time': Html5TimeInput(),
+            'latitude': forms.NumberInput(attrs={'step': '0.000001'}),
+            'longitude': forms.NumberInput(attrs={'step': '0.000001'}),
         }
         labels = {
             'neighborhood': 'Neighborhood in Tirana',
+            'latitude': 'Map latitude',
+            'longitude': 'Map longitude',
             'opening_time': 'Opening time',
             'closing_time': 'Closing time',
             'image': 'Photo',
@@ -40,11 +44,14 @@ class BusinessForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # On edit, the owner can keep the photo they already uploaded.
         if self.instance.pk:
             self.fields['image'].required = False
         self.fields['image'].error_messages['required'] = 'Please add a photo of the car wash.'
         self.fields['phone'].help_text = 'Example: 069 123 4567'
+        self.fields['latitude'].required = True
+        self.fields['longitude'].required = True
+        self.fields['latitude'].help_text = 'Tirana is about 41.327000. This pin opens in Maps.'
+        self.fields['longitude'].help_text = 'Tirana is about 19.818000.'
         for name in ('opening_time', 'closing_time'):
             self.fields[name].input_formats = ['%H:%M', '%H:%M:%S']
 

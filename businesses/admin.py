@@ -5,7 +5,7 @@ from .models import Business, Service
 
 @admin.register(Business)
 class BusinessAdmin(admin.ModelAdmin):
-    list_display = ('name', 'neighborhood', 'phone', 'owner', 'opening_time', 'closing_time')
+    list_display = ('name', 'neighborhood', 'phone', 'owner', 'latitude', 'longitude')
     list_filter = ('neighborhood',)
     search_fields = ('name', 'address', 'phone', 'owner__username')
 

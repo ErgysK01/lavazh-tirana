@@ -4,51 +4,53 @@
 
 {% block content %}
   <section class="hero">
-    <div class="hero-inner">
-      <h1>Car washes in Tirana</h1>
-      <p class="intro">Find a car wash, compare prices, and book a time.</p>
+    <h1 class="hero-title">Car washes in Tirana</h1>
+    <p class="hero-subtitle">Find a car wash, compare prices, and book a time.</p>
 
-      <form class="filters" method="get">
-        <div>
-          <label for="q">Name</label>
-          <input id="q" type="text" name="q" value="{{ query }}" placeholder="Search by name">
-        </div>
-        <div>
-          <label for="neighborhood">Neighborhood</label>
-          <select id="neighborhood" name="neighborhood">
-            <option value="">All neighborhoods</option>
-            {% for value, label in neighborhoods %}
-              <option value="{{ value }}" {% if value == selected_neighborhood %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <button type="submit">Search</button>
-        {% if query or selected_neighborhood %}
-          <a class="button secondary" href="{% url 'businesses:home' %}">Clear</a>
-        {% endif %}
-      </form>
-    </div>
+    <form class="search-box" method="get">
+      <input id="q" type="search" name="q" value="{{ query }}" placeholder="Search by name" aria-label="Name">
+      <select id="neighborhood" name="neighborhood" aria-label="Neighborhood">
+        <option value="">All neighborhoods</option>
+        {% for value, label in neighborhoods %}
+          <option value="{{ value }}" {% if value == selected_neighborhood %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn" type="submit">Search</button>
+      {% if query or selected_neighborhood %}
+        <a class="btn btn-secondary" href="{% url 'businesses:home' %}">Clear</a>
+      {% endif %}
+    </form>
+    <div class="hero-wave"></div>
   </section>
 
-  <section class="page">
+  <section class="container">
     {% if businesses %}
-      <div class="cards">
+      <h2 class="section-title">Car washes</h2>
+      <div class="card-grid">
         {% for business in businesses %}
           <article class="card">
             {% if business.image %}
-              <img src="{{ business.image.url }}" alt="Photo of {{ business.name }}">
+              <img class="card-img" src="{{ business.image.url }}" alt="Photo of {{ business.name }}">
             {% endif %}
             <div class="card-body">
-              <h2>{{ business.name }}</h2>
-              <p class="meta">{{ business.neighborhood }}</p>
-              <p>{{ business.description|truncatewords:22 }}</p>
-              <a class="button" href="{% url 'businesses:detail' business.pk %}">View details</a>
+              <h2 class="card-title">{{ business.name }}</h2>
+              <p class="card-meta">{{ business.neighborhood }}</p>
+              <p class="card-text">{{ business.description|truncatewords:22 }}</p>
+              <div class="card-actions">
+                <a class="btn" href="{% url 'businesses:detail' business.pk %}#book">Book</a>
+                <a class="btn btn-secondary" href="{% url 'businesses:detail' business.pk %}#services">View services</a>
+                {% if business.has_map %}
+                  <a class="btn btn-secondary" href="{{ business.google_maps_url }}" target="_blank" rel="noopener noreferrer">Google Maps</a>
+                {% endif %}
+              </div>
             </div>
           </article>
         {% endfor %}
       </div>
     {% else %}
-      <p class="empty">No car washes found. Try another name or neighborhood.</p>
+      <div class="empty-state">
+        <p>No car washes found. Try another name or neighborhood.</p>
+      </div>
     {% endif %}
   </section>
 {% endblock %}

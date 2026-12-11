@@ -1,9 +1,6 @@
-"""Load sample car washes, services, and test users.
-
-Run: python manage.py seed
-"""
 from datetime import datetime, timedelta
 from io import BytesIO
+from pathlib import Path
 
 from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
@@ -14,12 +11,11 @@ from accounts.models import User
 from bookings.models import Booking
 from businesses.models import Business, Service
 
-# Local test passwords. They are also listed in the README.
 CUSTOMER_PASSWORD = 'user123'
 OWNER_PASSWORD = 'owner123'
 ADMIN_PASSWORD = 'admin'
+SAMPLE_PHOTOS = Path(__file__).resolve().parents[2] / 'sample_photos'
 
-# Each business needs its own owner because one owner has one car wash.
 WASHES = [
     {
         'username': 'owner',
@@ -30,6 +26,9 @@ WASHES = [
         'phone': '068 111 2233',
         'opening': '08:00',
         'closing': '20:00',
+        'latitude': '41.318720',
+        'longitude': '19.819480',
+        'photo': 'shine-blloku.jpg',
         'color': (29, 78, 137),
         'services': [
             ('Exterior wash', 'Soap and rinse for the outside of the car.', 500, 20),
@@ -47,6 +46,9 @@ WASHES = [
         'phone': '069 222 3344',
         'opening': '07:30',
         'closing': '19:30',
+        'latitude': '41.323860',
+        'longitude': '19.812240',
+        'photo': 'paris-clean.jpg',
         'color': (15, 110, 86),
         'services': [
             ('Exterior wash', 'Fast outside wash.', 450, 20),
@@ -63,6 +65,9 @@ WASHES = [
         'phone': '068 333 4455',
         'opening': '08:00',
         'closing': '21:00',
+        'latitude': '41.323480',
+        'longitude': '19.834260',
+        'photo': 'don-bosko-wash.jpg',
         'color': (138, 75, 8),
         'services': [
             ('Exterior wash', 'Outside wash with wheel rinse.', 400, 15),
@@ -80,6 +85,9 @@ WASHES = [
         'phone': '069 444 5566',
         'opening': '08:00',
         'closing': '18:00',
+        'latitude': '41.331240',
+        'longitude': '19.769180',
+        'photo': 'kombinat-express.jpg',
         'color': (107, 45, 91),
         'services': [
             ('Exterior wash', 'Quick outside rinse and dry.', 350, 15),
@@ -96,6 +104,9 @@ WASHES = [
         'phone': '068 555 6677',
         'opening': '09:00',
         'closing': '19:00',
+        'latitude': '41.328150',
+        'longitude': '19.793420',
+        'photo': 'lapraka-fresh.jpg',
         'color': (31, 75, 58),
         'services': [
             ('Exterior wash', 'Hand wash and dry.', 500, 20),
@@ -113,6 +124,9 @@ WASHES = [
         'phone': '069 666 7788',
         'opening': '08:00',
         'closing': '20:00',
+        'latitude': '41.329650',
+        'longitude': '19.848120',
+        'photo': 'ali-demi-premium.jpg',
         'color': (61, 79, 124),
         'services': [
             ('Exterior wash', 'Careful outside wash and tire shine.', 600, 25),
@@ -123,8 +137,14 @@ WASHES = [
 ]
 
 
+def _sample_photo(filename, name, color):
+    path = SAMPLE_PHOTOS / filename
+    if path.exists():
+        return ContentFile(path.read_bytes(), name=filename)
+    return _photo(name, color)
+
+
 def _photo(name, color):
-    """Draw a plain colored photo with the car wash name on it."""
     image = Image.new('RGB', (800, 480), color)
     draw = ImageDraw.Draw(image)
     try:
@@ -180,8 +200,11 @@ class Command(BaseCommand):
                 phone=item['phone'],
                 opening_time=_clock(item['opening']),
                 closing_time=_clock(item['closing']),
+                latitude=item['latitude'],
+                longitude=item['longitude'],
             )
-            business.image.save(f'business-{business.pk}.png', _photo(item['name'], item['color']), save=True)
+            photo = _sample_photo(item['photo'], item['name'], item['color'])
+            business.image.save(item['photo'], photo, save=True)
 
             for name, description, price, minutes in item['services']:
                 service = Service.objects.create(
@@ -196,7 +219,6 @@ class Command(BaseCommand):
             if first_business is None:
                 first_business = business
 
-        # One upcoming booking so the customer and the owner both have something to see.
         tomorrow = timezone.localdate() + timedelta(days=1)
         Booking.objects.create(
             customer=customer,
@@ -213,5 +235,4 @@ class Command(BaseCommand):
         self.stdout.write(f'Customer: user / {CUSTOMER_PASSWORD}')
         self.stdout.write(f'Owner:    owner / {OWNER_PASSWORD}  (Shine Blloku)')
         self.stdout.write('Other owners use the same password: owner_paris, owner_donbosko, owner_kombinat, owner_lapraka, owner_alidemi')
-        # admin is created so the early-exit check works on the next run.
         self.stdout.write(f'Admin id {admin.pk} is the Django superuser.')

@@ -3,13 +3,13 @@
 {% block title %}Delete service — LavazhTirana{% endblock %}
 
 {% block content %}
-  <section class="page narrow">
+  <section class="container">
     <form class="form-card" method="post">
       {% csrf_token %}
       <h1>Delete service</h1>
       <p>Delete <strong>{{ service.name }}</strong> ({{ service.price }} L, {{ service.duration_minutes }} min)?</p>
-      <button class="danger" type="submit">Delete</button>
-      <a class="button secondary" href="{% url 'businesses:dashboard' %}">Keep it</a>
+      <button class="btn btn-danger btn-block" type="submit">Delete</button>
+      <p class="form-footer"><a class="btn btn-secondary" href="{% url 'businesses:dashboard' %}">Keep it</a></p>
     </form>
   </section>
 {% endblock %}

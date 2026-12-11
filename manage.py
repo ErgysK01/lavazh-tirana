@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-"""Run Django management commands for LavazhTirana."""
 import os
 import sys
 

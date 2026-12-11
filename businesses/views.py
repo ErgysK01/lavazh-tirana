@@ -12,7 +12,6 @@ from .models import NEIGHBORHOODS, Business, Service
 
 
 def _owner_business(user):
-    """Return this owner's car wash, or None if they have not created it yet."""
     try:
         return user.business
     except Business.DoesNotExist:
@@ -20,7 +19,6 @@ def _owner_business(user):
 
 
 def home(request):
-    """List car washes. Search by name and filter by neighborhood."""
     query = request.GET.get('q', '').strip()
     neighborhood = request.GET.get('neighborhood', '').strip()
     valid_neighborhoods = {code for code, _label in NEIGHBORHOODS}
@@ -42,7 +40,6 @@ def home(request):
 
 
 def detail(request, pk):
-    """Car wash page, including the booking form for logged-in customers."""
     business = get_object_or_404(Business, pk=pk)
     services = business.services.all()
     form = BookingForm(business=business)
@@ -80,10 +77,8 @@ def detail(request, pk):
 
 @owner_required
 def dashboard(request):
-    """Create or edit the owner's own car wash."""
     business = _owner_business(request.user)
     if request.method == 'POST':
-        # request.FILES is included so a new photo can replace the old one.
         form = BusinessForm(request.POST, request.FILES, instance=business)
         if form.is_valid():
             saved = form.save(commit=False)
@@ -123,7 +118,6 @@ def service_create(request):
 
 @owner_required
 def service_edit(request, pk):
-    # business__owner=request.user means an owner cannot edit someone else's service.
     service = get_object_or_404(Service, pk=pk, business__owner=request.user)
     form = ServiceForm(request.POST or None, instance=service)
     if request.method == 'POST' and form.is_valid():

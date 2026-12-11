@@ -3,16 +3,67 @@
 {% block title %}Log in — LavazhTirana{% endblock %}
 
 {% block content %}
-  <section class="page narrow">
+  <section class="container">
     <form class="form-card" method="post">
       {% csrf_token %}
       {% if request.GET.next %}
         <input type="hidden" name="next" value="{{ request.GET.next }}">
       {% endif %}
-      <h1>Log in</h1>
+      {% if form.role.value == 'owner' %}
+        <h1>Log in as business</h1>
+        <p id="login-intro">Use the car wash name you saved, and the password from registration.</p>
+      {% else %}
+        <h1>Log in</h1>
+        <p id="login-intro">Choose Business below if you are opening your car wash.</p>
+      {% endif %}
       {{ form.as_p }}
-      <button type="submit">Log in</button>
+      <button class="btn btn-block" type="submit">Log in</button>
+      <p id="login-switch" class="form-footer">
+        {% if form.role.value == 'owner' %}
+          Booking a wash instead? <a href="{% url 'accounts:login' %}">Log in as a customer</a>.
+        {% else %}
+          Own a car wash? <a href="{% url 'accounts:login' %}?as=business">Log in as business</a>.
+        {% endif %}
+      </p>
+      <p class="form-footer">No account yet? <a href="{% url 'accounts:register' %}">Register</a>.</p>
+      <script>
+        (function () {
+          var role = document.getElementById('id_role');
+          var label = document.querySelector('label[for="id_username"]');
+          var input = document.getElementById('id_username');
+          var help = input && input.parentElement.querySelector('.helptext');
+          var title = document.querySelector('.form-card h1');
+          var intro = document.getElementById('login-intro');
+          var switcher = document.getElementById('login-switch');
+          if (!role || !label) return;
+
+          function update() {
+            var business = role.value === 'owner';
+            label.textContent = business ? 'Car wash name:' : 'Name:';
+            if (help) {
+              help.textContent = business
+                ? 'Type the car wash name exactly as you saved it.'
+                : 'The name you used when you registered.';
+            }
+            if (title) {
+              title.textContent = business ? 'Log in as business' : 'Log in';
+            }
+            if (intro) {
+              intro.textContent = business
+                ? 'Use the car wash name you saved, and the password from registration.'
+                : 'Choose Business below if you are opening your car wash.';
+            }
+            if (switcher) {
+              switcher.innerHTML = business
+                ? 'Booking a wash instead? <a href="{% url 'accounts:login' %}">Log in as a customer</a>.'
+                : 'Own a car wash? <a href="{% url 'accounts:login' %}?as=business">Log in as business</a>.';
+            }
+          }
+
+          role.addEventListener('change', update);
+          update();
+        })();
+      </script>
     </form>
-    <p class="auth-switch">No account yet? <a href="{% url 'accounts:register' %}">Register</a>.</p>
   </section>
 {% endblock %}

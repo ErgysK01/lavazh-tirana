@@ -3,59 +3,61 @@
 {% block title %}{{ business.name }} — LavazhTirana{% endblock %}
 
 {% block content %}
-  <section class="page">
-    <p class="back-row"><a class="back" href="{% url 'businesses:home' %}">Back to all car washes</a></p>
+  <section class="container">
+    <p><a href="{% url 'businesses:home' %}">Back to all car washes</a></p>
 
-    <div class="detail-layout">
+    <div class="detail-header">
       {% if business.image %}
-        <img class="detail-photo" src="{{ business.image.url }}" alt="Photo of {{ business.name }}">
+        <img class="detail-img" src="{{ business.image.url }}" alt="Photo of {{ business.name }}">
       {% endif %}
-      <div>
+      <div class="info-box">
         <h1>{{ business.name }}</h1>
-        <p class="meta">{{ business.neighborhood }}, Tirana</p>
-        <p class="lead">{{ business.description }}</p>
+        <p>{{ business.description }}</p>
+        <p><span class="info-label">Neighborhood</span> {{ business.neighborhood }}, Tirana</p>
+        <p><span class="info-label">Address</span> {{ business.address }}</p>
+        {% if business.has_map %}
+          <p class="map-actions">
+            <a class="btn btn-small" href="{{ business.google_maps_url }}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+            <a class="btn btn-secondary btn-small" href="{{ business.maps_url }}" target="_blank" rel="noopener noreferrer">Open in Maps</a>
+          </p>
+        {% endif %}
+        <p><span class="info-label">Phone</span> {{ business.phone }}</p>
+        <p><span class="info-label">Opening hours</span> {{ business.opening_time|time:"H:i" }} – {{ business.closing_time|time:"H:i" }}</p>
       </div>
     </div>
 
-    <div class="info-box">
-      <div>
-        <span>Address</span>
-        {{ business.address }}
+    {% if business.has_map %}
+      <div class="map-block">
+        <iframe class="map-frame" title="Map of {{ business.name }}" loading="lazy" src="{{ business.map_embed_url }}"></iframe>
       </div>
-      <div>
-        <span>Phone</span>
-        {{ business.phone }}
-      </div>
-      <div>
-        <span>Opening hours</span>
-        {{ business.opening_time|time:"H:i" }} – {{ business.closing_time|time:"H:i" }}
-      </div>
-    </div>
-
-    <h2>Services</h2>
-    {% if services %}
-      <div class="service-list">
-        {% for service in services %}
-          <article class="service-row">
-            <div>
-              <h3>{{ service.name }}</h3>
-              <p>{{ service.description }}</p>
-              <p class="duration">{{ service.duration_minutes }} min</p>
-            </div>
-            <div class="service-side">
-              <p class="price">{{ service.price }} L</p>
-              <a class="button" href="#book">Book</a>
-            </div>
-          </article>
-        {% endfor %}
-      </div>
-    {% else %}
-      <p class="empty">This car wash has not added any services yet.</p>
     {% endif %}
 
-    <h2 id="book">Book a time</h2>
+    <h2 class="section-title" id="services">Services</h2>
+    {% if services %}
+      <ul class="service-list">
+        {% for service in services %}
+          <li class="service-row">
+            <div>
+              <h3 class="service-name">{{ service.name }}</h3>
+              <p class="card-text">{{ service.description }}</p>
+              <span class="service-duration">{{ service.duration_minutes }} min</span>
+            </div>
+            <div class="service-side">
+              <span class="service-price">{{ service.price }} L</span>
+              <a class="btn btn-small" href="#book">Book</a>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state">
+        <p>This car wash has not added any services yet.</p>
+      </div>
+    {% endif %}
+
+    <h2 class="section-title" id="book">Book a time</h2>
     {% if not user.is_authenticated %}
-      <div class="notice">
+      <div class="info-box">
         <p>
           <a href="{% url 'accounts:login' %}?next={{ request.path }}">Log in</a>
           to book a time. New here?
@@ -63,18 +65,18 @@
         </p>
       </div>
     {% elif user.role != 'customer' %}
-      <div class="notice">
+      <div class="info-box">
         <p>Only customers can book a car wash.</p>
       </div>
     {% elif not services %}
-      <div class="notice">
+      <div class="info-box">
         <p>Booking opens when this car wash adds a service.</p>
       </div>
     {% else %}
       <form class="form-card" method="post">
         {% csrf_token %}
         {{ form.as_p }}
-        <button type="submit">Confirm booking</button>
+        <button class="btn btn-block" type="submit">Confirm booking</button>
       </form>
     {% endif %}
   </section>
